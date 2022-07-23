@@ -41,10 +41,10 @@ Click [here](https://docs.github.com/en/authentication/connecting-to-github-with
 
 To setup the Gitfaas helm chart we recommand that you edit the values.yaml directly. Edit `helm_chart/values.yaml`.  
 
-**Step 1:**  
+* **Step 1:**  
 Edit the value app => git => sshKey => usePrivateKey. _Update the value from "no" to "yes". _ 
 
-**Step 2:**
+* **Step 2:**  
 Create a Kubernetes secret in Gitfaas namespace that contains the SSH private key that Gitfaas will use to clone the repo.  
 ⚠️ The file name containing the private key MUST be `id_rsa`. You can use the bellow command to create the secret it will force the correct file name in the secret regardless of the file name of the key on disk.  
 ```
@@ -52,7 +52,7 @@ Create a Kubernetes secret in Gitfaas namespace that contains the SSH private ke
 ```
 Edit the value app => git => sshkey => privKeySecretName. _Update the value (`gitfaas-ssh-key by default`) with the secret name that you used._  
 
-**Step 3:**
+* **Step 3:**  
 This is the tricky part... To prevent man in the middle attacks SHH will ask you if the remote signature is really what you expect it to be. By default Gitfaas has no idea if the signature is correct or not. This option is a multiline value that allows you to setup a know_host file corresponding to the signature of the remote server you wish Gitfaas to connect to. This way Gitfaas will be aware of the correct signature and all will be safe. 
  
 ℹ️ To bypass completely this step you can go right to the next one and set the `strictHostKeyChecking` to "no". Although it is highly recommanded you do not do this unless you are sure that MIM attacks are rather impossible (ie: contacting private instance of Gitlab on private network, etc).
@@ -69,7 +69,7 @@ For Github and Gitlab the signatures are available online so you don't have to s
 
 Back to the helm chart, add the content of keys.txt to app => git => sshkey => knowHostsMultiLine. Respect indentation !
 
-**Step 4**:
+* **Step 4**:  
 Edit app => git => sshkey => strictHostKeyChecking.  
 If you did step 3 you should keep the default value : "yes". If you didn't do step 3 then update this value to "no". This is not recommanded as Gitfaas will accept any remote signature presented to him.
 
