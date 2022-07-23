@@ -23,7 +23,7 @@ cat ~/.shh/<you_public_key>.pub
 
 Click [here](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account) to read Github's documentation on adding a key.  
 
-##Settup SSH key authentication in Gitlab
+## Settup SSH key authentication in Gitlab
 
 - 1) `cat` your public key and copy the content to your ring buffer.  
 ```
