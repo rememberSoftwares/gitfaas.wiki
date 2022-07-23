@@ -8,4 +8,4 @@ A framework for serverless functions on Kubernetes.
 Gitfaas can apply any Kubernetes manifest using its REST API. It emphases on providing long running Kubernetes jobs and gives you full control over the manifest content.  
 
 
-Welcome to the wiki!
+**Welcome to the wiki!**
