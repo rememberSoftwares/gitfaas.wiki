@@ -1,5 +1,5 @@
 ## What is SSH authentication
-SSH keys are a pair of files. There's the public key and the private key. The public key must be uploaded to public serveurs (Github, etc) or VMs (if you wish to authenticate against an OS). The private key must be kept safe and should not be shared with anyone. It is possible to add a password on keys. Adding a password is in general highly recommanded because even if the keys are stolen the theif cannot use them. In the case of Gitfaas you MUST NOT set a password. If you do, Gifaas won't be able to clone the remote repo as it isn't aware of the password itself.  
+SSH keys are a pair of files. There's the public key and the private key. The public key must be uploaded to public serveurs (Github, etc) or VMs (if you wish to authenticate against an OS). The private key must be kept safe and should not be shared with anyone. It is possible to add a password on keys. Adding a password is in general highly recommanded because even if the keys are stolen the theif cannot use them. In the case of Gitfaas **you MUST NOT set a password**. If you do, Gifaas won't be able to clone the remote repo as it isn't aware of the password itself.  
 
 ## Create a SSH key
 
