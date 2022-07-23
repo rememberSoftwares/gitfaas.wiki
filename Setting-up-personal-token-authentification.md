@@ -43,10 +43,10 @@ Ie : `helm install gitfaas . -n gitfaas --create-namespace --set app.git.url="<Y
 Then simply install the chart using `helm install`.  
 Ie : `cd helm_chart ; helm install .` Provided that you correctly set the other settings.  
 
-##Protect your token using Sops
+## Protect your token using Sops
 As the personal token is a critical ressource and should not be leaked. We highly recommand that you use [SOPS](https://github.com/mozilla/sops). Sops is a pretty simple to setup technology that allows to encrypt values present in yaml, json, (...) but not the keys. As only the values are encrypted, you can read still easily read your configuration files.  
-Sops can encrypt the whole file or only specific keys. To protect the values.yaml we would recommand this Sops settings : `--encrypted-regex '^personalToken$|^password$'` wich will encrypt only the two critical fields.  
-To install a chart that has encrypted files you can use the helm's Sops plugin :
+Sops can encrypt the whole file or only specific keys. To protect the values.yaml we would recommand this Sops settings : `--encrypted-regex  '^personalToken$|^password$'` wich will encrypt only the two critical fields.  
+To install a chart that has encrypted files you can use the helm's Sops plugin :  
 ```
 helm plugin install https://github.com/jkroepke/helm-secrets --version v3.14.0
 # Then to install a chart simply add the "sercrets" keyword in all your helm commands
