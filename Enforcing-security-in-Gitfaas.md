@@ -1,17 +1,17 @@
 ## Introduction
 
-As Gitfaas applies manifests on Kubernetes clusters it must have the most solid security. There is a double mechanism to prevent application of unauthorized yaml manifests.  
-* Gitfaas searches for keywords that are unauthorized. As it doesn't understand yaml it makes a plain text search. For instance Gitfaas won't apply RBAC ressources like ClusterRole. As it's making plain text search having the string "ClusterRole" appearing anywhere in the yaml, even in comments, will trigger the security and deny the deployment. We could have implement a yaml library that would understand Kubernetes "kind: XX" ressources but for security reasons we felt it was safer to search for strings in plain text. If the yaml library had a fault and could be broke it could result in applying unauthorized manifests.  
-* Gitfaas leverages kubernetes RBAC mechanism to protect itself against the deployment of unauthorized ressources. During installation you can choose the scope of the ressources to be deployed. They can either be cluster wide or restricted to Gitfaas's namespace. Moreover only a subset of ressources are allowed to be deployed. This can be configured by adding new RBAC roles to the Gitfaas service account. Refer to the bellow documentation.  
+As Gitfaas applies manifests on Kubernetes clusters it must have the most solid security possible. There is a double mechanism to prevent applications to apply unauthorized yaml manifests on your cluster.  
+* **Gitfaas searches for keywords that are unauthorized.** As it doesn't understand yaml it makes a plain text search. For instance Gitfaas won't apply RBAC ressources like ClusterRole. As **it's making plain text search** having the string "ClusterRole" appearing anywhere in the yaml, even in comments, will trigger the security and deny the deployment. We could have implement a yaml library that would understand Kubernetes "kind: XX" ressources but for security reasons we felt it was safer to search for strings in plain text. If the yaml library had a fault and could be broke it could result in applying unauthorized manifests. The list of keyword can be set in the Helm chart.  
+* **Gitfaas leverages kubernetes RBAC mechanism to protect itself** against the deployment of unauthorized ressources. During installation you can choose the scope of the ressources to be deployed. They can either be cluster wide or restricted to Gitfaas's namespace. By default only a subset of ressources are allowed to be deployed. This can be configured by adding new RBAC roles to the Gitfaas service account. Refer to the bellow documentation.  
 
 ## Gitfaas ressources banlist  
 
-Gitfaas has a ressource banlist. When it is asked to apply a manifest that contains one the banned keywords the request is denied. The list is available inside the helm chart.  
-To update the list edit the `helm_chart/values.yaml` and the key _app => apply => bannedKubeRessources_. This list can be updated with new Kubernetes ressources that you don't wish to be applied by Gitfaas even if asked to.  
+Gitfaas has a ressource banlist. When it is asked to apply a manifest that contains one of the banned keywords the request is denied. The list is available inside the helm chart.  
+To update the list edit the `helm_chart/values.yaml` and the key _app>apply>bannedKubeRessources_. This list can be updated with new Kubernetes ressources that you don't wish to be applied by Gitfaas even if asked to.  
 
 ## A look at the default RBAC configuration
 
-Gitfaas is deployed with a Kubernetes service account name "gitfaas". Depending of the mode you defined in _rbac => scope_ it will only be able to apply ressources in Gitfaas namespace or everywhere:
+Gitfaas is deployed with a Kubernetes service account name "gitfaas". Depending of the mode you defined in _rbac>scope_ it will only be able to apply ressources in Gitfaas namespace or anywhere in your cluster. The two available modes are "namespaced" and "clusterWide".  
 | Parameter | value| Default |
 | --- | --- | --- |
 | `rbac.scope` | "namespaced" | Manifest can only be applied in the namespace where Gitfaas is currently installed. Setting no namespace will result in deploying in this namespace too. This is the default option and is the recommanded one. |
@@ -24,17 +24,17 @@ For now, only the following ressources are allowed:
 
 ## Authorizing new ressources to be deployed
 
-⚠️ Please note that allowing services might be a bad idea as someone could deploy a nodeport service and gain network access to ressources inside the cluster.  
+⚠️ Please note that allowing services might be a bad idea as someone could deploy a nodeport service and gain network access to ressources inside the cluster. Even though you could use the ban list to ban any yaml using the word "NodePort".  
 To authorise new ressource read the following two sections.
 
 ### Update Gitfaas's banlist
 
-Depending on the ressource you wish to allow, it might be part of the ban list. Check the banlist configuration inside the helm chart at _app => apply => bannedKubeRessources_ and remove the ressource. Note that if the ressource was banned it might be for a good reason and you shouldn't unban it.
+Depending on the ressource you wish to allow, it might be part of the ban list. Check the banlist configuration inside the helm chart at _app>apply>bannedKubeRessources_ and remove the ressource. Note that if the ressource was banned it might be for a good reason and you shouldn't unban it.
 ⚠️ Read this section @link @todo about yaml injection
 
-### Add RBAC configuration
+### Upgrade RBAC configuration
 
-You must create a Role and RoleBinding allowing this new ressource to be deployed by the service account Gitfaas. You might need a tutorial about RBAC @link @todo first if you don't understand what this is.
+To allow Gitfaas to apply a ressource not covered by the default RBAC configuration you must add a new Role and RoleBinding connected to the Gitfaas service account. You might need a tutorial about RBAC @link @todo first if you don't understand what this is.
 
 You can use this RBAC template:
 ```
@@ -67,4 +67,64 @@ roleRef:
 
 ℹ️ Even though Gitfaas only applies it seems that it still needs the read access on ressources too. 
 
-## Be aware of yaml injection during run time
+## Beware of yaml injection during run time
+
+Gitfaas allows templating the manifests at runtime. This is a great functionnalty but can also lead to potential hacks. For instance, lets say you deploy a pod and leave a tag at the end :
+```
+apiVersion: batch/v1
+kind: pod
+metadata:
+  name: hello
+spec:
+  template:
+    spec:
+      containers:
+      - name: hello
+        image: busybox
+        command: ['sh', '-c', 'echo "Hello from Gitfaas!" && sleep 3600']
+      restartPolicy: OnFailure
+{{some-tag-to-add-config}}
+```
+During runtime when this yaml is applied someone could inject a completly new ressource inplace of the tag. For instance a service using NodePort wich would let an attacker gaining access to a software inside your cluster.  
+
+For example:  
+```
+$ NODE-PORT-CONFIG="---\napiVersion: v1\nkind: Service\n  labels:\n    app: hello\n  name: evil-svc\nspec:\n  - name: http\n    port: 3000\n    protocol: TCP\n    targetPort:\n3000  selector:    app: hello\n  type: NodePort\n"
+
+$  curl http://gitfaas/<topic>?some-tag-to-add-config=$(NODE-PORT-CONFIG)
+```
+Here we define a NodePort service on one line and then ask Gitfaas to apply our Pod. It will replace at runtime the tag {{some-tag-to-add-config}} with the value of NODE-PORT-CONFIG.  
+The final manifest taht will be applied is:
+```
+apiVersion: batch/v1
+kind: pod
+metadata:
+  name: hello
+spec:
+  template:
+    spec:
+      containers:
+      - name: hello
+        image: busybox
+        command: ['sh', '-c', 'echo "Hello from Gitfaas!" && sleep 3600']
+      restartPolicy: OnFailure
+---
+apiVersion: v1
+kind: Service
+  labels:
+    app: hello
+  name: evil-svc
+spec:
+  - name: http
+    port: 3000
+    protocol: TCP
+    targetPort: 3000
+  selector:
+    app: hello
+  type: NodePort
+```
+After being applied the malicious attacker will have access to the application from outside the cluster.
+ℹ️ Note that this hasn't been tested but might be possible.  
+Just to be on the safe side Gitfaas uses the security features depicted in this page. The banlist is the best way to block unintended use of Gitfaas.  
+It comes with a default set of values but you can add more depending on your needs.  
+
