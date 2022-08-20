@@ -5,6 +5,7 @@
 To follow this tutorial we assume that you have 
 * a working Kubernetes cluster
 * access to a public or private container storage system (DockerHub, Artifactory, Harbor, etc)
+* python CLI installed localy
 
 ## What will be covered here
 
@@ -16,5 +17,115 @@ Finaly This application will be deployed in the cluster each time Gitfaas is tri
 
 ### Installing and connecting to a Git serveur
 
+**Cloning this repository**  
 ```
+git clone https://github.com/rememberSoftwares/gitfaas.git
+cd gitfaas\
 ```
+**Install using Helm **
+You need:  
+* a Git server URL
+* a Git username
+* a personnal token for authentificating against the Git server  
+
+More information on the git personal token : [here](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token)  
+
+```
+helm install gitfaas . -n gitfaas --create-namespace --set app.git.url="<YOUR_REPO_URL>" --set app.git.userName="<A_GIT_USERNAME>" --set app.git.http.personalToken="A_GIT_PERSONNAL_TOKEN" --set app.git.userName="<A_GIT_USERNAME>"
+```
+⚠️ If your branch name isn't "main", add `--set app.git.pullBranch="<YOUR_BRANCH_NAME>"`
+
+➡️ Check if Gitfaas container is happy: `kubectl logs -n gitfaas gitfaas-XXXXXXX -c git -f`. If there is no errors then the Git repo has been correctly cloned and Gitfaas is ready to apply whatever you need.  
+
+### Creating the replaced-string application
+
+Let's create the python code for our lambda !
+
+Step 1: Define what the application will take as input parameter
+
+```
+{
+  "source": "I like bananas",
+   "str-to-replace": "bananas",
+   "replace-with": "apples"
+}
+```
+The application should replace the word "bananas" by "apples" in the string "I like bananas"
+➡️ "I like apples"
+
+Step 2:  Code the application
+
+`main.py`
+```
+import json
+
+def main():
+
+    str_message = """
+      {
+        "source": "I like bananas",
+        "str-to-replace": "bananas",
+        "replace-with": "apples"
+      }
+    """
+
+    # We load the input parameters (string) to JSON
+    json_message = json.loads(str_message)
+
+    # Creating a new string using python's .replace() method. We replace the term contained in "str-to-replace" with the one from "replace-with"
+    replaced_string = json_message["source"].replace(json_message["str-to-replace"], json_message["replace-with"])
+    print("Replaced string is : %s" % replaced_string)
+
+main()
+```
+
+Now let's try the application
+```
+$ python3 main.py
+Replaced string is : I like apples
+```
+It's working !  
+
+Step 4: Build this application  
+
+Use this dockerfile to build the application  
+`dockerfile`
+```
+FROM python:3.8-slim-buster
+ENV PYTHONUNBUFFERED=1
+WORKDIR /app
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get install -y curl nano
+COPY . .
+RUN groupadd -r demo && useradd -r -g demo demo && mkdir /home/demo && chown demo:demo /home/demo
+USER demo
+CMD [ "python3", "-u", "main.py" ]
+``` 
+Build and deploy the application
+* First you must create a folder/repo in your Docker Registry to store this image
+```
+docker build . -t <URL_OR_ACCOUNT_NAME_OF_REGISTRY>/demo-gitfaas-replace:0.0.1
+docker push <URL_OR_ACCOUNT_NAME_OF_REGISTRY>/demo-gitfaas-replace:0.0.1
+```
+
+Step 5: Create a Kubernetes Job to deploy this application
+
+```
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: reverse-job
+spec:
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: 1
+  template:
+    spec:
+      containers:
+      - name: reverse
+        image: demo-gitfaas-replace:0.0.1 # Update the the image with your own
+```
+You might need an image pull secret if you intend to pull an image from a private registry @todo link pull secret
+
+Step 6: Define a listening topic to deploy the application
+
