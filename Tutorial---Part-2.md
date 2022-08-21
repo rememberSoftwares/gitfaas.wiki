@@ -106,7 +106,7 @@ Let's check it worked:
 $ kubectl get pods -n gitfaas
 replace-job-cb97773b-21be-4988-b4d5-ffc9e9abf3f2--1-g2hkf   0/1     Completed   0          3s
 ```
-ℹ️ Above we can see the name is quite long because of the {{RANDOM}} variable.
+ℹ️ Above we can see the pod name is quite long because of the {{RANDOM}} variable that has been appended.
 
 ```
 $ kubectl logs -n gitfaas replace-job-xxxxxx
