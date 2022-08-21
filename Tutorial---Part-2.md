@@ -13,10 +13,10 @@ This way we can replace any given string and the lambda is not static anymore.
 
 ### Updating the Kubernetes Job to take input parameters
 
-Gitfaas can templatize any values inside your YAML. **But it does come with 3 default template variables that you MUST add to the YAML configuration.**
+Gitfaas uses templates. **It has 3 default template variables that you MUST add to your YAML configurations.**
 
 | Variable name | Description |
-| --- | --- | --- |
+| --- | --- |
 | `{{RANDOM}}` | A random string that you should add to the name of your job. This way each new instance of the job will have a unique name. |
 | `{{PAYLOAD}}` | This will be replaced by the content of the message sent to your lambda. Use it in ENV to access the value during runtime. |
 | `{{FUNCTION_UID}}` | This UID represents the unique run of the lambda. This will be covered in PART 3 so you can forget about this for now. |
