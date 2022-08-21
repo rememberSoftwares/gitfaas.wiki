@@ -50,8 +50,8 @@ Let's create the python code for our lambda !
    "replace-with": "apples"
 }
 ```
-The application should replace the word "bananas" by "apples" in the string "I like bananas"
-➡️ "I like apples"
+The application should replace the word **"bananas"** by **"apples"** in the string "I like **bananas**"  
+The final string would look like: "I like **apples**"  
 
 #### Step 2:  Code the application
 
@@ -124,7 +124,7 @@ spec:
     spec:
       containers:
       - name: reverse
-        image: demo-gitfaas-replace:0.0.1 # Update the the image with your own
+        image: <URL_OR_ACCOUNT_NAME_OF_REGISTRY>/demo-gitfaas-replace:0.0.1 # Update the the image with your own
 ```
 You might need an image pull secret if you intend to pull an image from a private registry @todo link pull secret
 
@@ -136,15 +136,13 @@ Replaced string is : I like apples
 
 # It's working. Now delete the job
 $ kubectl delete job replace-job
-
-# Even though you can play with the ttlSecondsAfterFinished value to auto-delete the job after the given set of seconds
 ```
 
-Commit this file to the Git repo linked to Gitfaas. Add the file to the root of the VCS folder.
+➡️ Commit this file to the Git repo linked to Gitfaas. Add the file to the root of the VCS folder.
 
 #### Step 5: Define a listening topic to deploy the application
 
-Gitfaas listens for messages sent on topics you define. To do just that you must define a simple JSON config that lists topics and the corresponding Kubernetes manifests to apply. These manifests are Job representing your lambda but you can make Gitfaas apply any kind of Kubernetes ressources ([if authorized by RBAC before hand](https://github.com/rememberSoftwares/gitfaas/wiki/Enforcing-security-in-Gitfaas#a-look-at-the-default-rbac-configuration)). 
+Gitfaas listens for messages sent on topics you define. To do just that you must define a simple JSON config that lists topics and the corresponding Kubernetes manifests to apply. These manifests are Jobs representing your lambdas but you can make Gitfaas apply any kind of Kubernetes ressources ([if authorized by RBAC before hand](https://github.com/rememberSoftwares/gitfaas/wiki/Enforcing-security-in-Gitfaas#a-look-at-the-default-rbac-configuration)). 
 
 Let's create a topic `replace` that launches our job.  
 
@@ -161,8 +159,33 @@ Let's create a topic `replace` that launches our job.
     ]
 }
 ```
-➡️ This tells Gitfaas to apply the `replace_job.yaml` file whenever a message is received on the "replace" topic.
+ℹ️  This tells Gitfaas to apply the `replace_job.yaml` file whenever a message is received on the "replace" topic.
 
-Commit this config file to the Git repo.
+➡️Commit this config file to the Git repo.
 
 _The path of this file can be set inside the helm chart though it's default value is `/config.json` so you dont have to change anything._  
+
+#### Step 6: Send a message on the topic to start your job
+
+Gitfaas uses an HTTP API tllowing you to psot message on a particular. Let's try it.  
+
+On one terminal we port-forward the Gitfaas service using `kubectl port-forward`:
+```
+$ kubectl port-forward -n gitfaas svc/gitfaas 5000:5000 # Gitfaas is now available on 127.0.0.1:5000
+```
+On another terminal:
+```
+$ curl 127.0.0.1:5000/publish/replace
+```
+ℹ️ Here we pusblish a message on the topic `replace`.  
+
+Let's see if this has worked  
+```
+$ kubectl get pods -n gitfaas
+replace-job-xxxx
+
+$ kubectl logs -n gitfaas replace-job-xxxx
+Replaced string is : I like apples
+```
+Good job ! It's working. Now if you delete the job and ask Gitfaas for another instance it will create the job again.  
+This concludes part 1. You have done the most complicated part, continue to part 2 !  
