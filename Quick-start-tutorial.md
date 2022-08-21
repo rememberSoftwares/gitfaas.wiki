@@ -22,13 +22,13 @@ Finaly This application will be deployed in the cluster each time Gitfaas is tri
 git clone https://github.com/rememberSoftwares/gitfaas.git
 cd gitfaas\
 ```
-**Install using Helm **
+**Install using Helm**  
 You need:  
 * a Git server URL
 * a Git username
 * a personnal token for authentificating against the Git server  
 
-More information on the git personal token : [here](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token)  
+More information on the git personal token : [here](https://github.com/rememberSoftwares/gitfaas/wiki/Setting-up-Personal-Token-authentification)  
 
 ```
 helm install gitfaas . -n gitfaas --create-namespace --set app.git.url="<YOUR_REPO_URL>" --set app.git.userName="<A_GIT_USERNAME>" --set app.git.http.personalToken="A_GIT_PERSONNAL_TOKEN" --set app.git.userName="<A_GIT_USERNAME>"
@@ -41,7 +41,7 @@ helm install gitfaas . -n gitfaas --create-namespace --set app.git.url="<YOUR_RE
 
 Let's create the python code for our lambda !
 
-Step 1: Define what the application will take as input parameter
+#### Step 1: Define what the application will take as input parameter
 
 ```
 {
@@ -53,7 +53,7 @@ Step 1: Define what the application will take as input parameter
 The application should replace the word "bananas" by "apples" in the string "I like bananas"
 ➡️ "I like apples"
 
-Step 2:  Code the application
+#### Step 2:  Code the application
 
 `main.py`
 ```
@@ -86,36 +86,37 @@ Replaced string is : I like apples
 ```
 It's working !  
 
-Step 4: Build this application  
-
+#### Step 3: Build this application  
+This is your futur lambda.  
 Use this dockerfile to build the application  
 `dockerfile`
 ```
 FROM python:3.8-slim-buster
 ENV PYTHONUNBUFFERED=1
 WORKDIR /app
-RUN apt-get update && \
-    apt-get upgrade -y && \
-    apt-get install -y curl nano
-COPY . .
+COPY main.py main.py
 RUN groupadd -r demo && useradd -r -g demo demo && mkdir /home/demo && chown demo:demo /home/demo
 USER demo
 CMD [ "python3", "-u", "main.py" ]
 ``` 
+_This simple dockerfile copies your python script inside a python image. We also add a non root user for best practices_  
+
 Build and deploy the application
 * First you must create a folder/repo in your Docker Registry to store this image
+> On docker hub click "Create Repository" once logged in.
+
 ```
 docker build . -t <URL_OR_ACCOUNT_NAME_OF_REGISTRY>/demo-gitfaas-replace:0.0.1
 docker push <URL_OR_ACCOUNT_NAME_OF_REGISTRY>/demo-gitfaas-replace:0.0.1
 ```
 
-Step 5: Create a Kubernetes Job to deploy this application
-
+#### Step 4: Create a Kubernetes Job to deploy this application  
+`replace_job.yaml`  
 ```
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: reverse-job
+  name: replace-job
 spec:
   ttlSecondsAfterFinished: 3600
   backoffLimit: 1
@@ -127,5 +128,41 @@ spec:
 ```
 You might need an image pull secret if you intend to pull an image from a private registry @todo link pull secret
 
-Step 6: Define a listening topic to deploy the application
+Let's try the Job on the cluster:
+```
+$ kubectl apply -f replace_job.yaml -n gitfaas
+$ kubectl logs replace-job-XXXXXXX -f
+Replaced string is : I like apples
 
+# It's working. Now delete the job
+$ kubectl delete job replace-job
+
+# Even though you can play with the ttlSecondsAfterFinished value to auto-delete the job after the given set of seconds
+```
+
+Commit this file to the Git repo linked to Gitfaas. Add the file to the root of the VCS folder.
+
+#### Step 5: Define a listening topic to deploy the application
+
+Gitfaas listens for messages sent on topics you define. To do just that you must define a simple JSON config that lists topics and the corresponding Kubernetes manifests to apply. These manifests are Job representing your lambda but you can make Gitfaas apply any kind of Kubernetes ressources ([if authorized by RBAC before hand](https://github.com/rememberSoftwares/gitfaas/wiki/Enforcing-security-in-Gitfaas#a-look-at-the-default-rbac-configuration)). 
+
+Let's create a topic `replace` that launches our job.  
+
+`config.json`  
+```
+{
+    "topics":[
+        {
+            "name": "replace",
+            "configs": [
+                "replace_job.yaml"
+            ]
+        }
+    ]
+}
+```
+➡️ This tells Gitfaas to apply the `replace_job.yaml` file whenever a message is received on the "replace" topic.
+
+Commit this config file to the Git repo.
+
+_The path of this file can be set inside the helm chart though it's default value is `/config.json` so you dont have to change anything._  
