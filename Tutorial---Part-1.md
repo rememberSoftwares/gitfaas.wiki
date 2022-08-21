@@ -175,7 +175,7 @@ $ kubectl port-forward -n gitfaas svc/gitfaas 5000:5000 # Gitfaas is now availab
 ```
 On another terminal:
 ```
-$ curl 127.0.0.1:5000/publish/replace
+$ curl -X POST 127.0.0.1:5000/publish/replace
 ```
 ℹ️ Here we pusblish a message on the topic `replace`.  
 
@@ -188,4 +188,5 @@ $ kubectl logs -n gitfaas replace-job-xxxx
 Replaced string is : I like apples
 ```
 Good job ! It's working. Now if you delete the job and ask Gitfaas for another instance it will create the job again.  
+
 This concludes part 1. You have done the most complicated part, continue to part 2 !  
