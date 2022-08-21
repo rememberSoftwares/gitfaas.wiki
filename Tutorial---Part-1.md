@@ -126,6 +126,7 @@ spec:
       containers:
       - name: reverse
         image: <URL_OR_ACCOUNT_NAME_OF_REGISTRY>/demo-gitfaas-replace:0.0.1 # Update the the image with your own
+      OnFailure: Never
 ```
 You might need an image pull secret if you intend to pull an image from a private registry @todo link pull secret
 
