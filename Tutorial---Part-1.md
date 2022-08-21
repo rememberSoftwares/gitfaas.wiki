@@ -11,7 +11,7 @@ To follow this tutorial we assume that you have
 
 In this tutorial you will learn to install Gitfaas and connect it to a Git server.  
 Next we will create a small python application that replaces a string inside an other.  
-Finaly This application will be deployed in the cluster each time Gitfaas is triggered by its API.  
+Finaly this application will be deployed in the cluster when Gitfaas is triggered by its API.  
 
 ## Let's go
 
@@ -31,7 +31,7 @@ You need:
 More information on the git personal token : [here](https://github.com/rememberSoftwares/gitfaas/wiki/Setting-up-Personal-Token-authentification)  
 
 ```
-helm install gitfaas . -n gitfaas --create-namespace --set app.git.url="<YOUR_REPO_URL>" --set app.git.userName="<A_GIT_USERNAME>" --set app.git.http.personalToken="A_GIT_PERSONNAL_TOKEN" --set app.git.userName="<A_GIT_USERNAME>"
+helm install gitfaas . -n gitfaas --create-namespace --set app.git.url="<YOUR_REPO_URL>" --set app.git.userName="<A_GIT_USERNAME>" --set app.git.http.personalToken="A_GIT_PERSONNAL_TOKEN"
 ```
 ⚠️ If your branch name isn't "main", add `--set app.git.pullBranch="<YOUR_BRANCH_NAME>"`
 
