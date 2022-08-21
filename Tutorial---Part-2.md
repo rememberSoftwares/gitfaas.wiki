@@ -86,7 +86,7 @@ docker push <URL_OR_ACCOUNT_NAME_OF_REGISTRY>/demo-gitfaas-replace:0.0.1
 
 Let's define a payload in out terminal:
 ```
-PAYLOAD=$(cat << EOF
+$ PAYLOAD=$(cat << EOF
 {
   "source": "I like capgemini",
   "str-to-replace": "like",
@@ -95,7 +95,36 @@ PAYLOAD=$(cat << EOF
 EOF
 )
 ```
-Then we can send this payload to our new lamda by requesting the topic defined in Part 1.
+Then we can send this payload to our new lamda by requesting the topic defined in Part 1.  
 ```
+$ curl -X POST http://127.0.0.1:5000/publish/replace -d "$PAYLOAD" -v -H 'Content-Type: application/json' 
+```
+_This will trigger Gitfaas. It will then start your `replace` Job and give it the content of $PAYLOAD._  
+
+Let's check it worked:
+```
+$ kubectl get pods -n gitfaas
+replace-job-cb97773b-21be-4988-b4d5-ffc9e9abf3f2--1-g2hkf   0/1     Completed   0          3s
+```
+ℹ️ Above we can see the name is quite long because of the {{RANDOM}} variable.
 
 ```
+$ kubectl logs -n gitfaas replace-job-xxxxxx
+Replaced string is : I like apples
+```
+
+Finaly, let's try with another input message:
+```
+$ PAYLOAD=$(cat << EOF
+{
+  "source": "Kubernetes rocks",
+  "str-to-replace": "rocks",
+  "replace-with": "is great"
+}
+EOF
+)
+$ curl -X POST http://127.0.0.1:5000/publish/replace -d "$PAYLOAD" -v -H 'Content-Type: application/json' 
+```
+This will create another job that will treat the input parameters and display a new line. Go check the logs !
+
+This is all there is for Part 2. jump right in Part 3 (the last one) !
