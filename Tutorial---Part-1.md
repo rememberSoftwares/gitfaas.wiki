@@ -131,11 +131,11 @@ You might need an image pull secret if you intend to pull an image from a privat
 Let's try the Job on the cluster:
 ```
 $ kubectl apply -f replace_job.yaml -n gitfaas
-$ kubectl logs replace-job-XXXXXXX -f
+$ kubectl logs replace-job-XXXXXXX -f -n gitfaas
 Replaced string is : I like apples
 
 # It's working. Now delete the job
-$ kubectl delete job replace-job
+$ kubectl delete job replace-job -n gitfaas
 ```
 
 ➡️ Commit this file to the Git repo linked to Gitfaas. Add the file to the root of the VCS folder.
