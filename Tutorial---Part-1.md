@@ -1,4 +1,4 @@
-# Quickstart
+# Tutorial - Part 1
 
 ## Prerequisite
 
@@ -10,8 +10,8 @@ To follow this tutorial we assume that you have
 ## What will be covered here
 
 In this tutorial you will learn to install Gitfaas and connect it to a Git server.  
-Next we will create a small python application that replaces a string inside an other.  
-Finaly this application will be deployed in the cluster when Gitfaas is triggered by its API.  
+Next we will create a small python application that replaces a string inside an other. This will act as a simple lamda.    
+The lambda will then be deployed in the cluster when Gitfaas is triggered by its API.  
 
 ## Let's go
 
