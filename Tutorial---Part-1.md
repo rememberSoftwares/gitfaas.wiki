@@ -74,6 +74,7 @@ def main():
 
     # Creating a new string using python's .replace() method. We replace the term contained in "str-to-replace" with the one from "replace-with"
     replaced_string = json_message["source"].replace(json_message["str-to-replace"], json_message["replace-with"])
+
     print("Replaced string is : %s" % replaced_string)
 
 main()
