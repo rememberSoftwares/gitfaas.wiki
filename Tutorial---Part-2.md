@@ -88,9 +88,9 @@ Let's define a payload in out terminal:
 ```
 $ PAYLOAD=$(cat << EOF
 {
-  "source": "I like capgemini",
-  "str-to-replace": "like",
-  "replace-with": "want to burn"
+  "source": "I like bananas",
+  "str-to-replace": "bananas",
+  "replace-with": "apples"
 }
 EOF
 )
