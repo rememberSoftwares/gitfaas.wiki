@@ -228,7 +228,11 @@ In a different terminal let's port-forward Gitfaas. Don't expose Gitfaas to the 
 ```
 $ kubectl port-forward -n gitfaas svc/gitfaas 5000:5000
 ```
-Then
+Then let's make sure Gitfaas is in sync with the Git repo. It pull the repo each 5 minutes but you can force the update:
+```
+$ curl http://127.0.0.1:5000/refresh
+```
+Wait a few seconds and carry on...
 
 ```
 $ PAYLOAD=$(cat << EOF
@@ -299,4 +303,45 @@ Kubernetes is great
 ## Customizing the deployment during runtime
 
 Final stage in this tutorial.  
-You can render the Job manifest dynamically.
+You can render the Job manifest dynamically. For instance we can modify the key `backoffLimit: 0` to another value.  
+This key acts like a retry when the container fails. By setting it to "0" Kubernetes won't create another pod instance. But if set to "1" and the pod crashes Kubernetes will spawn a new one.   
+
+To try this out we will update the Job manifest with a custom template variable.
+```
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: replace-{{RANDOM}}
+spec:
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: {{CUSTOM-VAR}}   # <== This value will be rendered dynamically
+  template:
+    spec:
+      containers:
+      - name: replace
+        image: wingardiumleviosa/demo-gitfaas-replace:0.0.1
+        command: ["python3" "crash.py"]  # <== We update the CMD to make the container crash
+        env:
+        - name: PALYLOAD
+          value: "{{PAYLOAD}}"
+      restartPolicy: Never
+```
+
+➡️ Commit this updated version
+
+To force Gitfaas to pull your commit immediately you can do:
+```
+$ curl http://127.0.0.1:5000/refresh
+```
+
+To define the value of `CUSTOM-VAR` we must use query params on the POST request. You can set as many as you want.  
+
+```
+$  curl -X POST http://127.0.0.1:5000/publish/replace?CUSTOM-VAR=1 -H 'Content-Type: application/json'
+```
+The section `/replace?CUSTOM-VAR=1` is what define the value of `backoffLimit`.  It will have the value "1".  
+
+```
+kubectl get pods -n gitfaas
+```
+
