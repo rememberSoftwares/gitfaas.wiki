@@ -320,7 +320,7 @@ spec:
       containers:
       - name: replace
         image: wingardiumleviosa/demo-gitfaas-replace:0.0.1
-        command: ["python3" "crash.py"]  # <== We update the CMD to make the container crash
+        command: ["python3", "crash.py"]  # <== We update the CMD to make the container crash
         env:
         - name: PALYLOAD
           value: "{{PAYLOAD}}"
@@ -337,11 +337,35 @@ $ curl http://127.0.0.1:5000/refresh
 To define the value of `CUSTOM-VAR` we must use query params on the POST request. You can set as many as you want.  
 
 ```
-$  curl -X POST http://127.0.0.1:5000/publish/replace?CUSTOM-VAR=1 -H 'Content-Type: application/json'
+$ curl -X POST "http://127.0.0.1:5000/publish/replace?CUSTOM-VAR=1" 
 ```
 The section `/replace?CUSTOM-VAR=1` is what define the value of `backoffLimit`.  It will have the value "1".  
 
+ℹ️ Note that we didn't define any body with `-d` as the container will crash it's not usefull. This means that you can trigger lambdas but don't necessarily give then an input message. It depends on what what you want to do.  
+
 ```
-kubectl get pods -n gitfaas
+$ kubectl get pods -n gitfaas
+replace-job-89c6afc9-381d-43af-965a-baa3341e7f46--1-fgdr9   0/1     Error     0          10s
+replace-job-89c6afc9-381d-43af-965a-baa3341e7f46--1-zxj6j   0/1     Error     0          15s
 ```
+We have two pods. The original one and the one that got retried by kubernetes.  
+If you check the value of `backoffLimit` inside the Job you will see it has been set to 1.  
+
+Let's test with 4 retries:
+```
+$ kubectl delete job -n gitfaas # Cleaning the old jobs
+
+$ curl -X POST "http://127.0.0.1:5000/publish/replace?CUSTOM-VAR=4"
+
+$ kubectl get pods -n gitfaas
+replace-job-b4853364-f161-426f-9942-bfcdc7d188de--1-69np8   0/1     Error     0          2m5s
+replace-job-b4853364-f161-426f-9942-bfcdc7d188de--1-gh2ht   0/1     Error     0          90s
+replace-job-b4853364-f161-426f-9942-bfcdc7d188de--1-gzdgd   0/1     Error     0          2m
+replace-job-b4853364-f161-426f-9942-bfcdc7d188de--1-xv9bs   0/1     Error     0          10s
+replace-job-b4853364-f161-426f-9942-bfcdc7d188de--1-zmhtx   0/1     Error     0          110s
+```
+ℹ️ Kubernetes might take some time to boot the 4 retries so don't worry if you don't instantly get 4.
+
+This concludes this quickstart tutorial !  
+Remember that Gitfaas can apply any kind of Kubernetes manifests (if allowed in RBAC) not only Jobs. The templating system allows you to tweak everithing so have fun !  
 
