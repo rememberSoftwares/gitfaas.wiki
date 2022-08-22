@@ -161,13 +161,13 @@ Let's create a topic `replace` that launches our job.
     ]
 }
 ```
-ℹ️  This tells Gitfaas to apply the `replace_job.yaml` file whenever a message is received on the "replace" topic.
+This tells Gitfaas to apply the `replace_job.yaml` file whenever a message is received on the "replace" topic.
 
 ➡️Commit this config file to the Git repo.
 
 _The path of this file can be set inside the helm chart though it's default value is `/config.json` so you dont have to change anything._  
 
-ℹ️ Gitfaas pulls new commits each 5 minutes. You can call `/refresh` (GET) on Gitfaas to force the update. This is covered in Part 2 though.  
+ℹ️ **Gitfaas pulls new commits each 5 minutes.** You can call `/refresh` (GET) on Gitfaas to force the update. This is covered in Part 2 though.  
 
 
 #### Step 6: Send a message on the topic to start your job
