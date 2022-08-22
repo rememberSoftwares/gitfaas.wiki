@@ -101,7 +101,7 @@ EOF
 ```
 Then we can send this payload to our new lamda by requesting the topic defined in Part 1.  
 ```
-$ curl -X POST http://127.0.0.1:5000/publish/replace -d "$PAYLOAD" -v -H 'Content-Type: application/json' 
+$ curl -X POST http://127.0.0.1:5000/publish/replace -d "$PAYLOAD" -H 'Content-Type: application/json' 
 ```
 _This will trigger Gitfaas. It will then start your `replace` Job and give it the content of $PAYLOAD._  
 
@@ -127,7 +127,7 @@ $ PAYLOAD=$(cat << EOF
 }
 EOF
 )
-$ curl -X POST http://127.0.0.1:5000/publish/replace -d "$PAYLOAD" -v -H 'Content-Type: application/json' 
+$ curl -X POST http://127.0.0.1:5000/publish/replace -d "$PAYLOAD" -H 'Content-Type: application/json' 
 ```
 This will create another job that will treat the input parameters and display a new line. Go check the logs !
 
