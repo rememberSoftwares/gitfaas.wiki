@@ -123,7 +123,8 @@ EOF
 )
 
 $  curl -X POST http://127.0.0.1:5000/publish/replace -d "$PAYLOAD" -H 'Content-Type: application/json'
-{"applies":[{"error":false,"message":"Applied successfully","path":"apply2/mygitrepo/replace_job.yaml"}],"error":false,"requestUid":"r-33291581-9310-4d00-ba1a-2a2c5b05e66b"}
+{"applies":[{"error":false,"message":"Applied successfully","path":"apply2/mygitrepo/replace_job.yaml"}],
+"error":false,"requestUid":"r-33291581-9310-4d00-ba1a-2a2c5b05e66b"}
 ```
 The Job has been applied successfully. But the relevant section here is the `requestUid` key and value.
 
@@ -144,7 +145,7 @@ $ curl "http://127.0.0.1:5000/response/r-33291581-9310-4d00-ba1a-2a2c5b05e66b" #
 {"error":false,"responses":["SSBsaWtlIGFwcGxlcwo="]}
 ```
 In the above snipet you must replace the request UID `r-33291581-9310-4d00-ba1a-2a2c5b05e66b` by the one you got in the reponse from`/publish`.  
-Gitfaas will respond with an array containing the reponse from your lambdas **in base64** !  
+Gitfaas anwsers with an array containing the reponse from your lambdas **in base64** !  
 
 Let's decode the string:
 ```
