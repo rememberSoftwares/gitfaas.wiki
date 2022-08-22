@@ -6,14 +6,14 @@
 
 ## What will be covered here
 
-Now that we have a working lambda that can be boot using the Gitfaas API we want to give it parameters at runtime.  
+Now that we have a working lambda that can be boot using the Gitfaas API we want to give it parameters during runtime.  
 This way we can replace any given string and the lambda is not static anymore.  
 
 ## Let's go
 
 ### Updating the Kubernetes Job to take input parameters
 
-Gitfaas uses templates. **It has 3 default template variables that you MUST add to your YAML configurations.**
+Gitfaas uses templates inside your Kubernetes YAML which the value will be replaced during runtime. **It has 3 default template variables that you MUST add to your YAML configurations.**
 
 | Variable name | Description |
 | --- | --- |
