@@ -167,6 +167,9 @@ Let's create a topic `replace` that launches our job.
 
 _The path of this file can be set inside the helm chart though it's default value is `/config.json` so you dont have to change anything._  
 
+ℹ️ Gitfaas pulls new commits each 5 minutes. You can call `/refresh` (GET) on Gitfaas to force the update. This is covered in Part 2 though.  
+
+
 #### Step 6: Send a message on the topic to start your job
 
 Gitfaas uses an HTTP API tllowing you to psot message on a particular. Let's try it.  
