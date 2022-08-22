@@ -150,6 +150,7 @@ Gitfaas anwsers with an array containing the reponse from your lambdas **in base
 Let's decode the string:
 ```
 echo SSBsaWtlIGFwcGxlcwo= | base64 -d
+I like apples
 ```
 
 Well done ! You now know how a lambda can send back information !  
