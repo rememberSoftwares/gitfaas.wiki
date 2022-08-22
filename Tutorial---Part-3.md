@@ -6,7 +6,7 @@
 
 ## What will be covered here
 
-Now that we have a working lambda to wich we can pass input message we now dive to the last part : Responding to Gitfaas.  
+Now that we have a working lambda to wich we can pass input message we can now dive to the last part : Responding to Gitfaas.  
 Each lambda comme with a uniq function UID. This UID can be used to POST a response from the lambda to Gitfaas.  
 Then the creater of the lambda get access this returned value.
 
