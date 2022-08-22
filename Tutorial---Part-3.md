@@ -125,12 +125,12 @@ EOF
 $  curl -X POST http://127.0.0.1:5000/publish/replace -d "$PAYLOAD" -H 'Content-Type: application/json'
 {"applies":[{"error":false,"message":"Applied successfully","path":"apply2/mygitrepo/replace_job.yaml"}],"error":false,"requestUid":"r-33291581-9310-4d00-ba1a-2a2c5b05e66b"}
 ```
-Here we can see that the Job has been applies successfully. But the really relevant section here is the `requestUid` key and value.
+The Job has been applied successfully. But the relevant section here is the `requestUid` key and value.
 
 We can use the request UID to ask Gitfaas if the corresponding lambda has posted any response.  
 
-If it hasn't you'll get a null value, meaning that something has been launched but didn't responded yet.  
-If the lambda did respond then you'll get the response encoded to base64. This is what we'll get in the next section !
+* If it hasn't you'll get a null value, meaning that something has been launched but didn't responded yet.  
+* If the lambda did respond then you'll get the response encoded to base64 (next section).
 
 ```
 $ kubectl logs -n gitfaas replace-job-XXXXXXX
