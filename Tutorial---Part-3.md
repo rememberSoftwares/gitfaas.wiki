@@ -28,7 +28,7 @@ spec:
       - name: reverse
         image: <URL_OR_ACCOUNT_NAME_OF_REGISTRY>/demo-gitfaas-replace:0.0.1 # Update the image with your own
         env:
-        - name: PALYLOAD
+        - name: PAYLOAD
           value: "{{PAYLOAD}}"
         - name: FUNCTION_UID          # <==
           value: "{{FUNCTION_UID}}"   # <== Here we define a new template variable that will be replaced during runtime
@@ -36,7 +36,7 @@ spec:
 ```
 ➡️ Commit this new deployment
 
-To force Gitfaas to pull your commit immediately you can do (still need the port forward though):
+To force Gitfaas to pull your commit immediately you can do the following request (still need the port forward though):
 ```
 $ curl http://127.0.0.1:5000/refresh
 ```
