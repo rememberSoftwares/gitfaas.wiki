@@ -37,7 +37,7 @@ spec:
       - name: reverse
         image: <URL_OR_ACCOUNT_NAME_OF_REGISTRY>/demo-gitfaas-replace:0.0.1 # Update the the image with your own
         env:
-        - name: PALYLOAD
+        - name: PAYLOAD
           value: "{{PAYLOAD}}"  # The PAYLOAD variable Will be replaced at runtime by the message sent to this lambda
       restartPolicy: Never
 ```
