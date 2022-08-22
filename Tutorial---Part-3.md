@@ -71,7 +71,7 @@ def main():
 
 
 
-    # New lines are underneath
+    # ==> New lines are underneath <===
 
     # Extracting the function UID from the ENV
     function_uid = os.environ.get('FUNCTION_UID', None)
