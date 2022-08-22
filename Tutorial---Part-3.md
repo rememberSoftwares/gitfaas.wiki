@@ -110,3 +110,46 @@ COPY main.py main.py
 docker build . -t <URL_OR_ACCOUNT_NAME_OF_REGISTRY>/demo-gitfaas-replace:0.0.1
 docker push <URL_OR_ACCOUNT_NAME_OF_REGISTRY>/demo-gitfaas-replace:0.0.1
 ```
+
+### Start the new lambda
+```
+$ PAYLOAD=$(cat << EOF
+{
+  "source": "I like bananas",
+  "str-to-replace": "bananas",
+  "replace-with": "apples"
+}
+EOF
+)
+
+$  curl -X POST http://127.0.0.1:5000/publish/replace -d "$PAYLOAD" -H 'Content-Type: application/json'
+{"applies":[{"error":false,"message":"Applied successfully","path":"apply2/mygitrepo/replace_job.yaml"}],"error":false,"requestUid":"r-33291581-9310-4d00-ba1a-2a2c5b05e66b"}
+```
+Here we can see that the Job has been applies successfully. But the really relevant section here is the `requestUid` key and value.
+
+We can use the request UID to ask Gitfaas if the corresponding lambda has posted any response.  
+
+If it hasn't you'll get a null value, meaning that something has been launched but didn't responded yet.  
+If the lambda did respond then you'll get the response encoded to base64. This is what we'll get in the next section !
+
+```
+$ kubectl logs -n gitfaas replace-job-XXXXXXX
+Replaced string is : I like apples
+Gitfaas responded with = {"error":false,"message":"Response stored correctly"}
+```
+Logs indicate that all when well. Let's look at the reponse stored inside Gitfaas.  
+
+```
+$ curl "http://127.0.0.1:5000/response/r-33291581-9310-4d00-ba1a-2a2c5b05e66b" # <== Replace with the requestUid that you got from /publish
+{"error":false,"responses":["SSBsaWtlIGFwcGxlcwo="]}
+```
+In the above snipet you must replace the request UID `r-33291581-9310-4d00-ba1a-2a2c5b05e66b` by the one you got in the reponse from`/publish`.  
+Gitfaas will respond with an array containing the reponse from your lambdas **in base64** !  
+
+Let's decode the string:
+```
+echo SSBsaWtlIGFwcGxlcwo= | base64 -d
+```
+
+Well done ! You now know how a lambda can send back information !  
+You can now finish the tutorial with Part 4.  
