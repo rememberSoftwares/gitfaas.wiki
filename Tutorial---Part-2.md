@@ -131,4 +131,4 @@ $ curl -X POST http://127.0.0.1:5000/publish/replace -d "$PAYLOAD" -H 'Content-T
 ```
 This will create another job that will treat the input parameters and display a new line. Go check the logs !
 
-This is all there is for Part 2. jump right in Part 3 (the last one) !
+This is all there is for Part 2. jump right in Part 3 !
