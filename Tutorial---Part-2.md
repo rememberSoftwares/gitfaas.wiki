@@ -43,6 +43,10 @@ spec:
 ```
 ➡️ Commit the updated version of the Job to the Git repo.
 
+To force Gitfaas to pull your commit immediately you can do (still need the port forward though):
+```
+$ curl http://127.0.0.1:5000/refresh
+```
 
 ### Update the python script to use the input parameters
 
