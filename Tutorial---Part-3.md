@@ -60,13 +60,10 @@ def main():
 
     # Retrieving the base64 payload (the input message sent to this function)
     b64_message = os.environ.get('PAYLOAD', None)
-
     # Decoding base64 JSON payload into usable JSON
     str_message = base64.b64decode(b64_message).decode("utf-8")
-
     json_message = json.loads(str_message)
     replaced_string = json_message["source"].replace(json_message["str-to-replace"], json_message["replace-with"])
-
     print("Replaced string is : %s" % replaced_string)
 
 
