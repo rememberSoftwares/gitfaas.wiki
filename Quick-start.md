@@ -1,8 +1,8 @@
 # Quickstart
 
-In this tutorial we'll install Gitfaas and go over all its functionnalities.  
+In this tutorial we'll go over the installation of Gitfaas and its functionnalities.  
 To do so we'll use the "replace_string" demo function found inside `/demo/replace_string` of this repository. It contains all the files you need to deploy a simple lambda.  
-This lamda will replace a word by an other one inside a source string like the `str.replace(...)` of python would.  
+This lambda will replace a word by an other one inside a source string like the `str.replace(...)` of python would.  
 
 ## Installation
 
@@ -28,7 +28,7 @@ $ helm install gitfaas . -n gitfaas --create-namespace --set app.git.url="<YOUR_
 ➡️ Check if Gitfaas container is happy: `kubectl logs -n gitfaas gitfaas-XXXXXXX -c git -f`. If there is no errors then the Git repo has been correctly cloned and Gitfaas is ready to apply whatever you need.  
 
 ## Commit the lambda's manifest
-Move to `demo/replace_string` inside the Gitfaas cloned folder.  
+Move to `/demo/replace_string/`.  
 
 Check out the file `/demo/replace_string/replace_job.yaml`.  
 ```
