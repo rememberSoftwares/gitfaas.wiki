@@ -8,8 +8,8 @@ This lamda will replace a word by an other one inside a source string like the `
 
 **Cloning this repository**  
 ```
-git clone https://github.com/rememberSoftwares/gitfaas.git
-cd gitfaas\helm_chart
+$ git clone https://github.com/rememberSoftwares/gitfaas.git
+$ cd gitfaas\helm_chart
 ```
 **Install using Helm**  
 You need:  
