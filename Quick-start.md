@@ -9,7 +9,7 @@ This lamda will replace a word by an other one inside a source string like the `
 **Cloning this repository**  
 ```
 git clone https://github.com/rememberSoftwares/gitfaas.git
-cd gitfaas\
+cd gitfaas\helm_chart
 ```
 **Install using Helm**  
 You need:  
@@ -20,7 +20,8 @@ You need:
 More information on the git personal token : [here](https://github.com/rememberSoftwares/gitfaas/wiki/Setting-up-Personal-Token-authentification)  
 
 ```
-helm install gitfaas . -n gitfaas --create-namespace --set app.git.url="<YOUR_REPO_URL>" --set app.git.userName="<A_GIT_USERNAME>" --set app.git.http.personalToken="A_GIT_PERSONNAL_TOKEN"
+$ helm dep update
+$ helm install gitfaas . -n gitfaas --create-namespace --set app.git.url="<YOUR_REPO_URL>" --set app.git.userName="<A_GIT_USERNAME>" --set app.git.http.personalToken="A_GIT_PERSONNAL_TOKEN"
 ```
 ⚠️ If your branch name isn't "main", add `--set app.git.pullBranch="<YOUR_BRANCH_NAME>"`  
 
