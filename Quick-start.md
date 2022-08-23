@@ -58,10 +58,10 @@ This yaml is the Kubernetes manifest corresponding to your lambda. It has three 
 | `{{PAYLOAD}}` | This will be replaced by the content of the message sent to your lambda. Use it in ENV to access the value during runtime. |
 | `{{FUNCTION_UID}}` | This UID represents the unique run of the lambda. It can be used to return a response from inside the lambda by providing it to Gitfaas in addition to the response. |
 
-What this means, is that you can pass a message to your lambda and this message will be rendered available inside the ENV variable PAYLOAD.  
-When the lambda has finished working it can send a response to the caller by using the request UID also available inside the ENV (as FUNCTION_UID).  
+What this means, is that you can pass a message to your lambda and this message will be available inside the ENV variable `PAYLOAD`.  
+When the lambda has finished working it can send a response to the caller by using the request UID also available inside the ENV.  
 
-➡️ Commit this file to the Git repo linked to gitfaas-  
+➡️ Commit this file to the Git repo linked to gitfaas  
 
 ## Configure a listening topic
 
@@ -81,8 +81,9 @@ The topics and the assignes lamdas are defined in a really simple JSON formated 
     ]
 }
 ```
-As you can see, we defined a topic by its name inside of a list of topic. Here we create a "replace" topic. To this topic we link a file path which is "replace_job.yaml".  
-When Gitfaas will get a message on the topic "replace" it will apply the file "replace_job.yaml" and give it the message in ENV (by replacing the templating variables {{PAYLOAD}}, etc).  
+We have defined a topic by its name inside of a list of topic. Here we created a **"replace"** topic.  
+To this topic we linked a file path which is "replace_job.yaml".  
+When Gitfaas gets a message on the topic **"replace"** it will apply the file "replace_job.yaml" on the cluster and forward it the message to the ENV (by replacing the templating variables {{PAYLOAD}}).    
 
 ➡️ Commit this file at the root of the Git repo linked to Gitfaas.  
 
