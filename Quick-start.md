@@ -34,7 +34,7 @@ Check out the file `/demo/replace_string/replace_job.yaml`.
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: replace-job-{{RANDOM}}
+  name: replace-job-{{RANDOM}}  # <== Replaced by a random string to provide always uniq Jobs (lambdas)
 spec:
   ttlSecondsAfterFinished: 3600
   backoffLimit: 1
@@ -45,9 +45,9 @@ spec:
         image: wingardiumleviosa/demo-gitfaas-replace:0.0.1
         env:
         - name: PAYLOAD
-          value: "{{PAYLOAD}}"
-        - name: FUNCTION_UID          # <==
-          value: "{{FUNCTION_UID}}"   # <== Here we define a new template variable that will be replaced during runtime
+          value: "{{PAYLOAD}}"        # <== Replaced by the message sent to this lambda
+        - name: FUNCTION_UID
+          value: "{{FUNCTION_UID}}"   # <== Replaced by a uniq UID used to post the lambdas response back to Gitfaas
       restartPolicy: Never
 ```
 This yaml is the Kubernetes manifest corresponding to your lambda. It has three templating variables that will be replaced by Gitfaas during runtime.  
