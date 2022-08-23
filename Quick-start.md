@@ -261,21 +261,21 @@ Gitfaas responded with = {"error":false,"message":"Response stored correctly"}
 
 We can use the request UID to ask Gitfaas if the corresponding lambda has posted any response.  
 
-* If it hasn't **you'll get a null value**, meaning that something has been launched but didn't responded yet.  
+* If it hasn't **you'll get a null value**, meaning that a lambda has been launched but didn't responded yet.  
 * If the lambda did respond then you'll get the response **encoded to base64** (next section).
 
 Let's look at the reponse stored inside Gitfaas.  
 
 ```
 $ curl "http://127.0.0.1:5000/response/r-33291581-9310-4d00-ba1a-2a2c5b05e66b" # <== Replace with the requestUid that you got from /publish
-{"error":false,"responses":["SSBsaWtlIGFwcGxlcwo="]}
+{"error":false,"responses":["SSBsaWtlIGFwcGxlcw=="]}
 ```
 In the above snipet you must replace the request UID `r-33291581-9310-4d00-ba1a-2a2c5b05e66b` by the one you got in the reponse from`/publish`.  
 Gitfaas anwsers with an array containing the reponse from your lambdas **in base64** !  
 
 Let's decode the string:
 ```
-echo SSBsaWtlIGFwcGxlcwo= | base64 -d
+echo SSBsaWtlIGFwcGxlcw== | base64 -d
 I like apples
 ```
 Great you have a response ! 👍  
