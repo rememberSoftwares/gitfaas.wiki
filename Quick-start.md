@@ -22,12 +22,12 @@ More information on the git personal token : [here](https://github.com/rememberS
 ```
 helm install gitfaas . -n gitfaas --create-namespace --set app.git.url="<YOUR_REPO_URL>" --set app.git.userName="<A_GIT_USERNAME>" --set app.git.http.personalToken="A_GIT_PERSONNAL_TOKEN"
 ```
-⚠️ If your branch name isn't "main", add `--set app.git.pullBranch="<YOUR_BRANCH_NAME>"`
+⚠️ If your branch name isn't "main", add `--set app.git.pullBranch="<YOUR_BRANCH_NAME>"`  
 
 ➡️ Check if Gitfaas container is happy: `kubectl logs -n gitfaas gitfaas-XXXXXXX -c git -f`. If there is no errors then the Git repo has been correctly cloned and Gitfaas is ready to apply whatever you need.  
 
 ## Commit the lambda's manifest
-Move to `demo/replace_string` inside the Gitfaas cloned folder.
+Move to `demo/replace_string` inside the Gitfaas cloned folder.  
 
 Check out the file `/demo/replace_string/replace_job.yaml`.  
 ```
@@ -59,14 +59,14 @@ This yaml is the Kubernetes manifest corresponding to your lambda. It has three 
 | `{{FUNCTION_UID}}` | This UID represents the unique run of the lambda. It can be used to return a response from inside the lambda by providing it to Gitfaas in addition to the response. |
 
 What this means, is that you can pass a message to your lambda and this message will be rendered available inside the ENV variable PAYLOAD.  
-When the lambda has finished working it can send a response to the caller by using the request UID also available inside the ENV (as FUNCTION_UID).
+When the lambda has finished working it can send a response to the caller by using the request UID also available inside the ENV (as FUNCTION_UID).  
 
-➡️ Commit this file to the Git repo linked to gitfaas
+➡️ Commit this file to the Git repo linked to gitfaas-  
 
 ## Configure a listening topic
 
 Gitfaas waits for messages sent on topics to trigger the lambdas assign to this topic.  
-The topics and the assignes lamdas are defined in a really simple JSON formated configuration that must be commited into the Git repo.-  
+The topics and the assignes lamdas are defined in a really simple JSON formated configuration that must be commited into the Git repo.  
 
 `/demo/replace_string/config.json`  
 ```
@@ -84,13 +84,13 @@ The topics and the assignes lamdas are defined in a really simple JSON formated 
 As you can see, we defined a topic by its name inside of a list of topic. Here we create a "replace" topic. To this topic we link a file path which is "replace_job.yaml".  
 When Gitfaas will get a message on the topic "replace" it will apply the file "replace_job.yaml" and give it the message in ENV (by replacing the templating variables {{PAYLOAD}}, etc).  
 
-➡️ Commit this file at the root of the Git repo linked to Gitfaas.
+➡️ Commit this file at the root of the Git repo linked to Gitfaas.  
 
-## Understanding the lambda's source code
+## Understanding the lambda's source code  
 
-> ⚠️ The job we commited earlier is using the image `wingardiumleviosa/demo-gitfaas-replace:0.0.1`. This image has been built using `main.py` and `dockerfile`. If you wish you can rebuid it and store it on your own image registry. Just remember to update the image inside the Job and to commit the update to Git.
+> ⚠️ The job we commited earlier is using the image `wingardiumleviosa/demo-gitfaas-replace:0.0.1`. This image has been built using `main.py` and `dockerfile`. If you wish you can rebuid it and store it on your own image registry. Just remember to update the image inside the Job and to commit the update to Git.  
 
-This is the code of the lambda:
+This is the code of the lambda:  
 `/demo/replace_string/main.py`  
 ```
 import requests
@@ -144,7 +144,9 @@ def main():
 main()
 ```
 
-Let's break it appart from the top...
+> In a nutshell : We retrieve the message sent to this lambda as a base64 string. The message is converted to JSON and the lambda does it's magic (it's just a replace inside a string). Then we post the result back to Gitfaas so the caller can access the result of the lambda's compute.
+
+Let's break it appart from the top...  
 ```
 # Ie: Expected payload format in input message
 # {
@@ -154,39 +156,36 @@ Let's break it appart from the top...
 # }
 ```
 Above is a simple comment. It tell users what this function expects as input message.  
-When we start our lambda, in order to do its work it must have a payload similar to this to work properly.  
+When we start our lambda, in order to do its work it must be given a payload similar to this to work properly or it will crash.  
 
 ---
 
 ```
-    # Retrieving the base64 payload (the input message sent to this function)
     b64_message = os.environ.get('PAYLOAD', None)
-    # Retrieving the function UID (UID that identifies the current run of this function and allows to distinct multiple runs of the same function)
     function_uid = os.environ.get('FUNCTION_UID', None)
 
     if b64_message is None:
         print("No message in env")
         return
 ```
-Here we start by retrieving from the ENV the input message. It's in the ENV variable `PAYLOAD. We also retrive the function UID from `FUNCTION_UID`.  
-The payload/message is what the function will work on. It must respect the format defined in the above comment or it will crash (input checking is not the aim of this tutorial).
+We start by retrieving from the ENV the message sent to the lambda. It's in the ENV variable `PAYLOAD`. We also retrieve the function UID from `FUNCTION_UID`.  
+The payload/message is what the function will work on. It must respect the format defined in the above comment or it will crash (input checking is not the aim of this tutorial).  
 
 ---
 
 ```
-    # Decoding base64 JSON payload into usable JSON
     str_message = base64.b64decode(b64_message).decode("utf-8")
     json_message = json.loads(str_message)
 ```
-The message from the ENV is of type string. But it's also in base64.
-⚠️ Remember that all data transfer in Gitfaas arrives as base64. This allows to store and send any kind of format but the receiver always has to decode the value before it can be used !  
+The message from the ENV is a base64 string.  
+
+> ⚠️ Remember that all data transfer in Gitfaas arrives as base64. This allows to send and receive any kind of data format but the receiver always has to decode the value before it can be used !  
 After the base64 decode we still have a string. Let's convert that to JSON using `json.loads`.  
-We now posess a python dictionnary containing our input message to work on !
+We now posess a python dictionnary containing our input message to work on !  
 
 ---
 
 ```
-    # Creating a new string using python's .replace() method. We replace the term contained in "str-to-replace" with the one from "replace-with"
     replaced_string = json_message["source"].replace(json_message["str-to-replace"], json_message["replace-with"])
     print("Replaced string is : %s" % replaced_string)
 ```
@@ -196,8 +195,7 @@ This will appear in the logs when we do `kubernetes logs`.
 ---
 
 ```
-    # Returning a response to Gitfaas
-    url = "http://gitfaas:5000/response/" + function_uid # We append our function_UID so that Gitfaas knows who is talking to him.
+    url = "http://gitfaas:5000/response/" + function_uid
 ```
 
 Now that we have our replaced string we want to return this information to the caller. In order to do so we must POST the reponse on the route `/response` and provide the function UID which is uniq to this lambda's run.  
@@ -206,7 +204,6 @@ Now that we have our replaced string we want to return this information to the c
 
 ```
     try:
-        # We send a response to Gitfaas containing the replaced string. Setting content type to text/plain or application/json is a good practice.
         ret = requests.post(url, data=replaced_string, headers={'Content-type': 'text/plain'})
         print("Response return = %s" % ret.text)
 
@@ -216,19 +213,20 @@ Now that we have our replaced string we want to return this information to the c
 
 This is the last section. We upload the result of the lambda into Gitfaas.  
 The line `requests.post(url, data=replaced_string, headers={'Content-type': 'text/plain'})` makes a POST request on "/response" and provides the request UID.  
-We also set the `content-type` header to `text/plain` as we send the raw string directly. If we has returned a JSON value we could have set `application/json`.  
-ℹ️ An important thing to know is that this response will be stored as base64. So you can send pretty much any kind of format you want without any loss !
+We also set the `content-type` header to `text/plain` as we send the raw string directly. If we had returned a JSON value we could have set `application/json`.  
+ℹ️ An important thing to know is that this response will be stored as base64. So you can send pretty much any kind of format you want without any loss !  
 
-Great ! This covers getting the input message. Working on it. And finally responding something to the caller.
+Great ! This covers getting the input message. Working with its value and finally responding something to the caller.  
 
-## Deploying the lambda using the APi
+## Deploying the lambda using the API
 
-Now that everything is in place we can launch any number of lambdas and pass it various payloads:
 In a different terminal let's port-forward Gitfaas. Don't expose Gitfaas to the internet. It's not a safe place outhere !
 ```
 $ kubectl port-forward -n gitfaas svc/gitfaas 5000:5000
 ```
-Then let's make sure Gitfaas is in sync with the Git repo. It pull the repo each 5 minutes but you can force the update:
+
+Now that everything is in place we can launch any number of lambdas and pass it various payloads.  
+But first let's make sure Gitfaas is in sync with the Git repo. It pulls the repo each 5 minutes but you can force the update:  
 ```
 $ curl http://127.0.0.1:5000/refresh
 ```
@@ -248,7 +246,7 @@ $  curl -X POST http://127.0.0.1:5000/publish/replace -d "$PAYLOAD" -H 'Content-
 {"applies":[{"error":false,"message":"Applied successfully","path":"apply2/mygitrepo/replace_job.yaml"}],
 "error":false,"requestUid":"r-33291581-9310-4d00-ba1a-2a2c5b05e66b"}
 ```
-The Job has been applied successfully. Check inside the Gitfaas namespace if the job has started correctly and if the logs are correct.
+The Job has been applied successfully. Check inside the Gitfaas namespace if the job has started correctly and if the logs are correct.  
 
 ```
 $ kubectl get pod -n gitfaas
@@ -258,7 +256,7 @@ $ kubectl logs replace-job-3145c895-020d-41c5-a128-fda88042cf87--1-f4q5m -n gitf
 Replaced string is : I like apples
 Gitfaas responded with = {"error":false,"message":"Response stored correctly"}
 ```
-🚀 Perfect !
+🚀 Perfect !  
 
 We can use the request UID to ask Gitfaas if the corresponding lambda has posted any response.  
 
@@ -279,11 +277,11 @@ Let's decode the string:
 echo SSBsaWtlIGFwcGxlcwo= | base64 -d
 I like apples
 ```
-Great you have a response ! 👍 
+Great you have a response ! 👍  
 
 Responses are stored inside an array. If you had multiple lambda's listening to the `replace` topic and thoses lambdas have been triggered then you would have multiple values inside that array.  
 
-Now try again with this input message:
+Now try again with this input message:  
 ```
 $ PAYLOAD=$(cat << EOF
 {
@@ -294,7 +292,7 @@ $ PAYLOAD=$(cat << EOF
 EOF
 )
 ```
-ℹ️ If you have JQ installed locally you can extract the response from Gitfaas like this:
+ℹ️ If you have JQ installed locally you can extract the response from Gitfaas like this:  
 ```
 $ curl "http://127.0.0.1:5000/response/r-33291581-9310-4d00-ba1a-2a2c5b05e66b" | jq -r ."responses[0]" | base64 -d
 Kubernetes is great
@@ -303,8 +301,8 @@ Kubernetes is great
 ## Customizing the deployment during runtime
 
 Final stage in this tutorial.  
-You can render the Job manifest dynamically. For instance we can modify the key `backoffLimit: 0` to another value.  
-This key acts like a retry when the container fails. By setting it to "0" Kubernetes won't create another pod instance. But if set to "1" and the pod crashes Kubernetes will spawn a new one.   
+You can render the Job manifest dynamically. For instance we can dynamically update the key `backoffLimit: 0` to any value.  
+`backoffLimit` is Job option that works like a retry when the container fails. By setting it to "0" Kubernetes won't create another pod instance. But if set to "1" and the pod crashes Kubernetes will spawn a new one.   
 
 To try this out we will update the Job manifest with a custom template variable.
 ```
@@ -327,9 +325,9 @@ spec:
       restartPolicy: Never
 ```
 
-➡️ Commit this updated version
+➡️ Commit this updated version  
 
-To force Gitfaas to pull your commit immediately you can do:
+To force Gitfaas to pull your commit immediately you can do:  
 ```
 $ curl http://127.0.0.1:5000/refresh
 ```
@@ -341,7 +339,7 @@ $ curl -X POST "http://127.0.0.1:5000/publish/replace?CUSTOM-VAR=1"
 ```
 The section `/replace?CUSTOM-VAR=1` is what define the value of `backoffLimit`.  It will have the value "1".  
 
-ℹ️ Note that we didn't define any body with `-d` as the container will crash it's not usefull. This means that you can trigger lambdas but don't necessarily give then an input message. It depends on what what you want to do.  
+ℹ️ Note that we didn't define any body with `-d` as the container will crash it's not usefull. This means that you can trigger lambdas but don't necessarily have to give them an input message. It depends on what your lambdas do.  
 
 ```
 $ kubectl get pods -n gitfaas
@@ -351,7 +349,7 @@ replace-job-89c6afc9-381d-43af-965a-baa3341e7f46--1-zxj6j   0/1     Error     0 
 We have two pods. The original one and the one that got retried by kubernetes.  
 If you check the value of `backoffLimit` inside the Job you will see it has been set to 1.  
 
-Let's test with 4 retries:
+Let's test with 4 retries:  
 ```
 $ kubectl delete job -n gitfaas # Cleaning the old jobs
 
@@ -364,8 +362,8 @@ replace-job-b4853364-f161-426f-9942-bfcdc7d188de--1-gzdgd   0/1     Error     0 
 replace-job-b4853364-f161-426f-9942-bfcdc7d188de--1-xv9bs   0/1     Error     0          10s
 replace-job-b4853364-f161-426f-9942-bfcdc7d188de--1-zmhtx   0/1     Error     0          110s
 ```
-ℹ️ Kubernetes might take some time to boot the 4 retries so don't worry if you don't instantly get 4.
+ℹ️ Kubernetes might take some time to boot the 4 retries so don't worry if you don't instantly get 4.  
 
 This concludes this quickstart tutorial !  
-Remember that Gitfaas can apply any kind of Kubernetes manifests (if allowed in RBAC) not only Jobs. The templating system allows you to tweak everithing so have fun !  
+Remember that Gitfaas can apply any kind of Kubernetes manifests (if allowed in RBAC) not only Jobs. The templating system allows you to tweak everything so have fun !  
 
