@@ -19,7 +19,7 @@ You need:
 
 More information on the git personal token : [here](https://github.com/rememberSoftwares/gitfaas/wiki/Setting-up-Personal-Token-authentification)  
 
-```
+```shell
 $ helm dep update
 $ helm install gitfaas . -n gitfaas --create-namespace --set app.git.url="<YOUR_REPO_URL>" --set app.git.userName="<A_GIT_USERNAME>" --set app.git.http.personalToken="A_GIT_PERSONNAL_TOKEN"
 ```
@@ -31,7 +31,7 @@ $ helm install gitfaas . -n gitfaas --create-namespace --set app.git.url="<YOUR_
 Move to `/demo/replace_string/`.  
 
 Check out the file `/demo/replace_string/replace_job.yaml`.  
-```
+```yaml
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -70,7 +70,7 @@ Gitfaas waits for messages sent on topics to trigger the lambdas assign to this 
 The topics and the assignes lamdas are defined in a really simple JSON formated configuration that must be commited into the Git repo.  
 
 `/demo/replace_string/config.json`  
-```
+```json
 {
     "topics":[
         {
@@ -94,7 +94,7 @@ When Gitfaas gets a message on the topic **"replace"** it will apply the file "r
 
 This is the code of the lambda:  
 `/demo/replace_string/main.py`  
-```
+```python
 import requests
 import os
 import base64
@@ -148,8 +148,8 @@ main()
 
 > In a nutshell : We retrieve the message sent to this lambda as a base64 string. The message is converted to JSON and the lambda does it's magic (it's just a replace inside a string). Then we post the result back to Gitfaas so the caller can access the result of the lambda's compute.
 
-Let's break it appart from the top...  
-```
+➡️ Let's break it appart from the top...  
+```python
 # Ie: Expected payload format in input message
 # {
 #    "source": "I like bananas",
@@ -162,7 +162,7 @@ When we start our lambda, in order to do its work it must be given a payload sim
 
 ---
 
-```
+```python
     b64_message = os.environ.get('PAYLOAD', None)
     function_uid = os.environ.get('FUNCTION_UID', None)
 
@@ -175,7 +175,7 @@ The payload/message is what the function will work on. It must respect the forma
 
 ---
 
-```
+```python
     str_message = base64.b64decode(b64_message).decode("utf-8")
     json_message = json.loads(str_message)
 ```
@@ -187,7 +187,7 @@ We now posess a python dictionnary containing our input message to work on !
 
 ---
 
-```
+```python
     replaced_string = json_message["source"].replace(json_message["str-to-replace"], json_message["replace-with"])
     print("Replaced string is : %s" % replaced_string)
 ```
@@ -196,7 +196,7 @@ This will appear in the logs when we do `kubernetes logs`.
 
 ---
 
-```
+```pyhton
     url = "http://gitfaas:5000/response/" + function_uid
 ```
 
@@ -204,7 +204,7 @@ Now that we have our replaced string we want to return this information to the c
 
 ---
 
-```
+```python
     try:
         ret = requests.post(url, data=replaced_string, headers={'Content-type': 'text/plain'})
         print("Response return = %s" % ret.text)
@@ -213,28 +213,28 @@ Now that we have our replaced string we want to return this information to the c
         print("Error responding : %s" % str(e))
 ```
 
-This is the last section. We upload the result of the lambda into Gitfaas.  
+This is the last section. We upload the result of the lambda to Gitfaas.  
 The line `requests.post(url, data=replaced_string, headers={'Content-type': 'text/plain'})` makes a POST request on "/response" and provides the request UID.  
 We also set the `content-type` header to `text/plain` as we send the raw string directly. If we had returned a JSON value we could have set `application/json`.  
 ℹ️ An important thing to know is that this response will be stored as base64. So you can send pretty much any kind of format you want without any loss !  
 
-Great ! This covers getting the input message. Working with its value and finally responding something to the caller.  
+Great ! This covers getting the input messag, working with its value and finally responding something to the caller.  
 
 ## Deploying the lambda using the API
 
 In a different terminal let's port-forward Gitfaas. Don't expose Gitfaas to the internet. It's not a safe place outhere !
-```
+```shell
 $ kubectl port-forward -n gitfaas svc/gitfaas 5000:5000
 ```
 
 Now that everything is in place we can launch any number of lambdas and pass it various payloads.  
 But first let's make sure Gitfaas is in sync with the Git repo. It pulls the repo each 5 minutes but you can force the update:  
-```
+```shell
 $ curl http://127.0.0.1:5000/refresh
 ```
 Wait a few seconds and carry on...
 
-```
+```shell
 $ PAYLOAD=$(cat << EOF
 {
   "source": "I like bananas",
@@ -250,7 +250,7 @@ $  curl -X POST http://127.0.0.1:5000/publish/replace -d "$PAYLOAD" -H 'Content-
 ```
 The Job has been applied successfully. Check inside the Gitfaas namespace if the job has started correctly and if the logs are correct.  
 
-```
+``` shell
 $ kubectl get pod -n gitfaas
 replace-job-3145c895-020d-41c5-a128-fda88042cf87--1-f4q5m   0/1     ContainerCreating   0          1s
 
@@ -267,7 +267,7 @@ We can use the request UID to ask Gitfaas if the corresponding lambda has posted
 
 Let's look at the reponse stored inside Gitfaas.  
 
-```
+```shell
 $ curl "http://127.0.0.1:5000/response/r-33291581-9310-4d00-ba1a-2a2c5b05e66b" # <== Replace with the requestUid that you got from /publish
 {"error":false,"responses":["SSBsaWtlIGFwcGxlcw=="]}
 ```
@@ -275,8 +275,8 @@ In the above snipet you must replace the request UID `r-33291581-9310-4d00-ba1a-
 Gitfaas anwsers with an array containing the reponse from your lambdas **in base64** !  
 
 Let's decode the string:
-```
-echo SSBsaWtlIGFwcGxlcw== | base64 -d
+```shell 
+$ echo SSBsaWtlIGFwcGxlcw== | base64 -d
 I like apples
 ```
 Great you have a response ! 👍  
@@ -284,7 +284,7 @@ Great you have a response ! 👍
 Responses are stored inside an array. If you had multiple lambda's listening to the `replace` topic and thoses lambdas have been triggered then you would have multiple values inside that array.  
 
 Now try again with this input message:  
-```
+```shell
 $ PAYLOAD=$(cat << EOF
 {
   "source": "Kubernetes rocks",
@@ -295,7 +295,7 @@ EOF
 )
 ```
 ℹ️ If you have JQ installed locally you can extract the response from Gitfaas like this:  
-```
+```shell
 $ curl "http://127.0.0.1:5000/response/r-33291581-9310-4d00-ba1a-2a2c5b05e66b" | jq -r ."responses[0]" | base64 -d
 Kubernetes is great
 ```
@@ -307,7 +307,7 @@ You can render the Job manifest dynamically. For instance we can dynamically upd
 `backoffLimit` is Job option that works like a retry when the container fails. By setting it to "0" Kubernetes won't create another pod instance. But if set to "1" and the pod crashes Kubernetes will spawn a new one.   
 
 To try this out we will update the Job manifest with a custom template variable.
-```
+```yaml
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -330,20 +330,20 @@ spec:
 ➡️ Commit this updated version  
 
 To force Gitfaas to pull your commit immediately you can do:  
-```
+```shell
 $ curl http://127.0.0.1:5000/refresh
 ```
 
 To define the value of `CUSTOM-VAR` we must use query params on the POST request. You can set as many as you want.  
 
-```
+```shell
 $ curl -X POST "http://127.0.0.1:5000/publish/replace?CUSTOM-VAR=1" 
 ```
 The section `/replace?CUSTOM-VAR=1` is what define the value of `backoffLimit`.  It will have the value "1".  
 
 ℹ️ Note that we didn't define any body with `-d` as the container will crash it's not usefull. This means that you can trigger lambdas but don't necessarily have to give them an input message. It depends on what your lambdas do.  
 
-```
+```shell
 $ kubectl get pods -n gitfaas
 replace-job-89c6afc9-381d-43af-965a-baa3341e7f46--1-fgdr9   0/1     Error     0          10s
 replace-job-89c6afc9-381d-43af-965a-baa3341e7f46--1-zxj6j   0/1     Error     0          15s
@@ -352,7 +352,7 @@ We have two pods. The original one and the one that got retried by kubernetes.
 If you check the value of `backoffLimit` inside the Job you will see it has been set to 1.  
 
 Let's test with 4 retries:  
-```
+```shell
 $ kubectl delete job -n gitfaas # Cleaning the old jobs
 
 $ curl -X POST "http://127.0.0.1:5000/publish/replace?CUSTOM-VAR=4"
