@@ -1,4 +1,4 @@
-# Tutorial - Part 4
+# Tutorial - Part 4 - Creating dynamic Kubernetes templates
 
 ## Prerequisite
 
