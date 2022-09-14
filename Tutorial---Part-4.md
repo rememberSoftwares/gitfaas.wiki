@@ -14,9 +14,9 @@ You can use this functionnality to do pretty much anything. But for instance you
 ### Customizing the deployment during startup
 
 You can render the Job manifest dynamically. For instance we can dynamically update the key `backoffLimit: 0` to any value.  
-`backoffLimit` is a Job option that works like a retry when the container fails. By setting it to "0" Kubernetes won't create another pod instance. But if set to "1" and the pod crashes Kubernetes will spawn a new one.   
+`backoffLimit` is a Job option that acts like a retry when the container fails. By setting it to "0" Kubernetes won't create another pod instance. But if set to "1" and the pod crashes Kubernetes will spawn a new one.   
 
-To try this out we will update the Job manifest with a custom template variable.
+To try this out we will update the Job manifest with a custom template variable and also force the pod to crash.
 ```yaml
 apiVersion: batch/v1
 kind: Job
