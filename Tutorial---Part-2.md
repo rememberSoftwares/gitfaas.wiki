@@ -1,4 +1,4 @@
-# Tutorial - Part 2
+# Tutorial - Part 2 - Sending a message to your lambda
 
 ## Prerequisite
 
