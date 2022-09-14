@@ -300,11 +300,11 @@ $ curl "http://127.0.0.1:5000/response/r-33291581-9310-4d00-ba1a-2a2c5b05e66b" |
 Kubernetes is great
 ```
 
-## Customizing the deployment during runtime
+## Customizing the deployment during startup
 
 Final stage in this tutorial.  
 You can render the Job manifest dynamically. For instance we can dynamically update the key `backoffLimit: 0` to any value.  
-`backoffLimit` is Job option that works like a retry when the container fails. By setting it to "0" Kubernetes won't create another pod instance. But if set to "1" and the pod crashes Kubernetes will spawn a new one.   
+`backoffLimit` is a Job option that works like a retry when the container fails. By setting it to "0" Kubernetes won't create another pod instance. But if set to "1" and the pod crashes Kubernetes will spawn a new one.   
 
 To try this out we will update the Job manifest with a custom template variable.
 ```yaml
@@ -341,7 +341,7 @@ $ curl -X POST "http://127.0.0.1:5000/publish/replace?CUSTOM-VAR=1"
 ```
 The section `/replace?CUSTOM-VAR=1` is what define the value of `backoffLimit`.  It will have the value "1".  
 
-ℹ️ Note that we didn't define any body with `-d` as the container will crash it's not usefull. This means that you can trigger lambdas but don't necessarily have to give them an input message. It depends on what your lambdas do.  
+ℹ️ Note that we haven't define any request body with `-d` as the container will crash it's not usefull. You can trigger lambdas but don't necessarily have to give them an input message. It depends on what does your lambdas.  
 
 ```shell
 $ kubectl get pods -n gitfaas
