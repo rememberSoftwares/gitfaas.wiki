@@ -1,4 +1,4 @@
-# Tutorial - Part 1
+# Tutorial - Part 1 - Install, configure & start your first lambda
 
 ## Prerequisite
 
