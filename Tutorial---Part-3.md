@@ -1,4 +1,4 @@
-# Tutorial - Part 3
+# Tutorial - Part 3 - Sending back a response from the lambda to the caller
 
 ## Prerequisite
 
@@ -6,9 +6,9 @@
 
 ## What will be covered here
 
-Now that we have a working lambda to wich we can pass input message we can now dive to the last part : Responding to Gitfaas.  
+Now that we have a working lambda to wich we can pass an input message we can now dive into the next part : Giving a response back to Gitfaas.  
 Each lambda comme with a uniq function UID. This UID can be used to POST a response from the lambda to Gitfaas.  
-Then the creater of the lambda get access this returned value.
+Then the creator of the lambda gets access to the returned value.  
 
 ## Let's go
 
@@ -36,7 +36,7 @@ spec:
 ```
 ➡️ Commit this new deployment
 
-To force Gitfaas to pull your commit immediately you can do the following request (still need the port forward though):
+To force Gitfaas to pull your commit immediately you can do the following request (still needs the port forward though):
 ```
 $ curl http://127.0.0.1:5000/refresh
 ```
