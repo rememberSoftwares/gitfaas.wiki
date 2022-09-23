@@ -62,6 +62,8 @@ This yaml is the Kubernetes manifest corresponding to your lambda. It has three 
 What this means, is that you can pass a message to your lambda and this message will be available inside the ENV variable `PAYLOAD`.  
 When the lambda has finished working it can send a response to the caller by using the request UID also available inside the ENV.  
 
+**NB :** The `ttlSecondsAfterFinished: 3600` is a great Kubernetes functionnality. It means that the lambda will self destruct 3600 seconds (60 minutes) after it finishes. This way your namespace will not get polluted by tons of finished lambdas.  
+
 ➡️ Commit this file to the Git repo linked to gitfaas  
 
 ## Configure a listening topic
