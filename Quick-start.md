@@ -2,7 +2,7 @@
 
 In this tutorial we'll go over the installation of Gitfaas and its functionnalities.  
 To do so we'll use the "replace_string" demo function found inside `/demo/replace_string` of this repository. It contains all the files you need to deploy a simple lambda.  
-This lambda will replace a word by an other one inside a source string like the `str.replace(...)` of python would.  
+This lambda will replace a word by another one inside a source string like the `str.replace(...)` of python would.  
 
 ## Installation
 
