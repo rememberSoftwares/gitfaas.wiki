@@ -92,7 +92,7 @@ When Gitfaas gets a message on the topic **"replace"** it will apply the file "r
 
 ## Understanding the lambda's source code  
 
-> ⚠️ The job we commited earlier is using the image `wingardiumleviosa/demo-gitfaas-replace:0.0.1`. This image has been built using `main.py` and `dockerfile`. If you wish you can rebuid it and store it on your own image registry. Just remember to update the image inside the Job and to commit the update to Git.  
+> ⚠️ The job we commited earlier is using the image `wingardiumleviosa/demo-gitfaas-replace:0.0.1`. This image has been built using `main.py` and `dockerfile`. If you wish you can rebuild it and store it on your own image registry. Just remember to update the image inside the Job and to commit the update to Git.  
 
 This is the code of the lambda:  
 `/demo/replace_string/main.py`  
@@ -159,7 +159,7 @@ main()
 #    "replace-with": "apples"
 # }
 ```
-Above is a simple comment. It tell users what this function expects as input message.  
+Above is a simple comment. It tells users what this function expects as input message.  
 When we start our lambda, in order to do its work it must be given a payload similar to this to work properly or it will crash.  
 
 ---
