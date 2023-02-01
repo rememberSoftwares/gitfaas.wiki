@@ -29,7 +29,7 @@ To authorise new ressource read the following two sections.
 
 ### Update Gitfaas's banlist
 
-Depending on the ressource you wish to allow, it might be part of the ban list. Check the banlist configuration inside the helm chart at _app>apply>bannedKubeRessources_ and remove the ressource. Note that if the ressource was banned it might be for a good reason and you shouldn't unban it.
+Depending on the ressource you wish to allow, it might be part of the ban list. Check the banlist configuration inside the helm chart at _app>apply>bannedKubeRessources_ and remove the ressource. Note that if the ressource was banned it might be for a good reason and you shouldn't unban it.  
 ⚠️ Read this section [section](https://github.com/rememberSoftwares/gitfaas/wiki/Enforcing-security-in-Gitfaas#beware-of-yaml-injection-during-run-time) about yaml injection
 
 ### Upgrade RBAC configuration
