@@ -1,6 +1,6 @@
 Gitfaas uses Gitops principles to access the manifests to apply. So that it gets access to your files you must give it a way to authenticate to the remote Git server. You can either use a personal token (that can be revoked) or use ssh keys. Both will allow Gitfaas to clone the repo.  
 
-This page will help you to install the Gitfaas's helm chart using the personal token method. Click here @link @todo if you wish to install using ssh keys.    
+This page will help you to install the Gitfaas's helm chart using the personal token method. Click [here](https://github.com/rememberSoftwares/gitfaas/wiki/Setting-up-SSH-authentication) if you wish to install using ssh keys instead.    
 
 ## What is a personal token ?
 Personal access tokens (PATs) are an alternative to using passwords for authentication to some git servers (Github, etc). As thoses token are critical ressources we recommand that you use [Sops](https://github.com/mozilla/sops) if you intend to store the token inside the helm's chart values. More information on this at the bottom of this page.
@@ -8,7 +8,7 @@ Personal access tokens (PATs) are an alternative to using passwords for authenti
 ## Create a personal token on Github
 
 1) Go to your Github account settings (not the project settings)  
-2) On the left go to "Personal access token"  
+2) On the left go to "Developper settings" then "Personal access token"  
 3) Click "Generate new token"  
 4) In the permission sections, check the "repo" checkbox. It will auto select the children checkboxes.  
 5) Click "Generate token"  
