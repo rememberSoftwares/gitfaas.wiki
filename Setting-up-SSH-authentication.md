@@ -15,7 +15,7 @@ More information on creating ssh keys [here](https://docs.github.com/en/authenti
 
 - 1) `cat` your public key and copy the content to your ring buffer.  
 ```
-cat ~/.shh/<you_public_key>.pub
+cat ~/.ssh/<you_public_key>.pub
 ```
 - 2) Go to settings (not the project settings)
 - 3) Click on the "Access" section
@@ -25,11 +25,11 @@ cat ~/.shh/<you_public_key>.pub
 
 Click [here](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account) to read Github's documentation on adding a key.  
 
-## Settup SSH key authentication in Gitlab
+## Setup SSH key authentication in Gitlab
 
 - 1) `cat` your public key and copy the content to your ring buffer.  
 ```
-cat ~/.shh/<you_public_key>.pub
+cat ~/.ssh/<you_public_key>.pub
 ```
 - 2) On the top bar, in the top right corner, select your avatar.
 - 3) Select Preferences.
@@ -39,7 +39,7 @@ cat ~/.shh/<you_public_key>.pub
 
 Click [here](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account) to read Gitlab's documentation on adding a key.
 
-## Settup SSH authentication in Gitfaas helm chart
+## Setup SSH authentication in Gitfaas helm chart
 
 To setup the Gitfaas helm chart we recommand that you edit the values.yaml directly. Edit `helm_chart/values.yaml`.  
 
@@ -55,7 +55,7 @@ Create a Kubernetes secret in Gitfaas namespace that contains the SSH private ke
 Edit the value _app => git => sshkey => privKeySecretName_. Update the value if necessary (`gitfaas-ssh-key by default`) with the secret name that you have used.  
 
 * **Step 3:**  
-This is the tricky part... To prevent man in the middle attacks SHH will ask you if the remote signature is really what you expect it to be. By default Gitfaas has no idea if the signature is correct or not. This option is a multiline value that allows you to setup a know_host file corresponding to the signature of the remote server you wish Gitfaas to connect to. This way Gitfaas will be aware of the correct signature and all will be safe. 
+This is the tricky part... To prevent man in the middle attacks SSH will ask you if the remote signature is really what you expect it to be. By default Gitfaas has no idea if the signature is correct or not. This option is a multiline value that allows you to setup a know_host file corresponding to the signature of the remote server you wish Gitfaas to connect to. This way Gitfaas will be aware of the correct signature and all will be safe. 
  
 ℹ️ To bypass completely this step you can go right to the next one and set the `strictHostKeyChecking` to "no". Although it is highly recommanded you do not do this unless you are sure that MIM attacks are rather impossible (ie: contacting private instance of Gitlab on private network, etc).
 
