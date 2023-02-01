@@ -15,7 +15,7 @@ The lambda will then be deployed in the cluster when Gitfaas is triggered by its
 
 ## Let's go
 
-### Installing and connecting to a Git serveur
+### Installing and connecting to a Git server
 
 **Cloning this repository**  
 ```
