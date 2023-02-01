@@ -64,7 +64,7 @@ roleRef:
   kind: Role
   name: gitfaas-rl
 ```
-The helm chart doesn't allow users to extend RBAC configuration for now. So you must apply this RBAC config yourself.
+The helm chart doesn't allow users to extend RBAC configuration for now. So you must apply this RBAC config yourself.  
 ℹ️ Even though Gitfaas only applies manifests it still needs the read access on ressources to work properly. 
 
 ## Beware of yaml injection during run time
