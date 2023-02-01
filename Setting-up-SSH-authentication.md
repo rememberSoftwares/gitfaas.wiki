@@ -83,3 +83,6 @@ cd helm_chart
 helm install . # Provided that you corretly set up the rest of the chart
 ```
 During boot, Gitfaas will try to clone the remote repo. Look out for the logs of the "git" container inside the Gitfaas pods. Any errors during clone should be logged there.   
+```
+kubectl logs -n gitfaas <gitfaas-pod-name> -c git -f
+```
