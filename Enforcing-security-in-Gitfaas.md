@@ -34,9 +34,9 @@ Depending on the ressource you wish to allow, it might be part of the ban list. 
 
 ### Upgrade RBAC configuration
 
-To allow Gitfaas to apply a ressource not covered by the default RBAC configuration you must add a new Role and RoleBinding connected to the Gitfaas service account. You might need a tutorial about RBAC @link @todo first if you don't understand what this is.
+To allow Gitfaas to apply a ressource not covered by the default RBAC configuration you must add a new Role and RoleBinding connected to the Gitfaas service account. You might need a [tutorial about RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) first if you don't understand what this is.
 
-You can use this RBAC template:
+You can apply this RBAC template:
 ```
 kind: Role
 apiVersion: rbac.authorization.k8s.io/v1
@@ -64,8 +64,8 @@ roleRef:
   kind: Role
   name: gitfaas-rl
 ```
-
-ℹ️ Even though Gitfaas only applies it seems that it still needs the read access on ressources too. 
+The helm chart doesn't allow users to extend RBAC configuration for now. So you must apply this RBAC config yourself.
+ℹ️ Even though Gitfaas only applies manifests it still needs the read access on ressources to work properly. 
 
 ## Beware of yaml injection during run time
 
